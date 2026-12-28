@@ -105,6 +105,15 @@ if ($srcLauncher -and (Test-Path -LiteralPath $srcLauncher)) {
 }
 Write-Host "==> Installed auto-updating launcher: $localLauncherDest" -ForegroundColor Green
 
+$localUninstallerDest = Join-Path $appDir "Uninstall-ManafoldApp.ps1"
+$srcUninstaller = if ($scriptDir) { Join-Path $scriptDir "Uninstall-ManafoldApp.ps1" } else { "" }
+if ($srcUninstaller -and (Test-Path -LiteralPath $srcUninstaller)) {
+    Copy-Item -LiteralPath $srcUninstaller -Destination $localUninstallerDest -Force
+} else {
+    Invoke-WebRequest -Uri "$repoRawBase/Uninstall-ManafoldApp.ps1" -OutFile $localUninstallerDest -UseBasicParsing -TimeoutSec 10
+}
+Write-Host "==> Installed uninstaller: $localUninstallerDest" -ForegroundColor Green
+
 # Write silent VBScript wrapper (no PowerShell console flash on launch)
 $vbsPath = Join-Path $appDir "Launch-Manafold.vbs"
 $vbsContent = @"
@@ -169,6 +178,21 @@ if (-not (Test-Path -LiteralPath $gpuRegPath)) {
 }
 Set-ItemProperty -Path $gpuRegPath -Name $chromeExe -Value "GpuPreference=2;" -Type String
 Write-Host "==> Set Windows Graphics Preference to High Performance (dGPU) for Chromium." -ForegroundColor Green
+
+# Register in Windows Settings -> Apps -> Installed apps (per-user, no admin required)
+$uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ManafoldApp"
+if (-not (Test-Path -LiteralPath $uninstallKey)) {
+    New-Item -Path $uninstallKey -Force | Out-Null
+}
+Set-ItemProperty -Path $uninstallKey -Name "DisplayName" -Value "Manafold Desktop App" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "Publisher" -Value "ARareUsername" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion" -Value "1.0.0" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon" -Value $iconLocation -Type String
+Set-ItemProperty -Path $uninstallKey -Name "InstallLocation" -Value $appDir -Type String
+Set-ItemProperty -Path $uninstallKey -Name "UninstallString" -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$localUninstallerDest`"" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "NoModify" -Value 1 -Type DWord
+Set-ItemProperty -Path $uninstallKey -Name "NoRepair" -Value 1 -Type DWord
+Write-Host "==> Registered in Windows Settings -> Apps -> Installed apps." -ForegroundColor Green
 
 Write-Host ""
 Write-Host "Done! Launch 'Manafold' from your Desktop or Start Menu." -ForegroundColor Cyan

@@ -12,9 +12,10 @@ $stampPath = Join-Path $appDir "last-upgrade-check.txt"
 
 New-Item -ItemType Directory -Path $appDir -Force | Out-Null
 
-Write-Host "==> Updating config.json and Launch-Manafold.ps1 from GitHub..." -ForegroundColor Cyan
+Write-Host "==> Updating config.json, Launch-Manafold.ps1, and Uninstall-ManafoldApp.ps1 from GitHub..." -ForegroundColor Cyan
 Invoke-WebRequest -Uri "$repoRawBase/config.json" -OutFile (Join-Path $appDir "config.json") -UseBasicParsing -TimeoutSec 10
 Invoke-WebRequest -Uri "$repoRawBase/Launch-Manafold.ps1" -OutFile (Join-Path $appDir "Launch-Manafold.ps1") -UseBasicParsing -TimeoutSec 10
+Invoke-WebRequest -Uri "$repoRawBase/Uninstall-ManafoldApp.ps1" -OutFile (Join-Path $appDir "Uninstall-ManafoldApp.ps1") -UseBasicParsing -TimeoutSec 10
 Write-Host "==> Launcher files updated." -ForegroundColor Green
 
 Write-Host "==> Checking for Ungoogled Chromium updates via winget..." -ForegroundColor Cyan

@@ -42,14 +42,13 @@ powershell -ExecutionPolicy Bypass -File .\Update-ManafoldApp.ps1
 ```
 
 ## Uninstall
-Run `Uninstall-ManafoldApp.ps1`:
+Open **Windows Settings → Apps → Installed apps**, find **Manafold Desktop App**, and click **Uninstall**.
+
+Or run `Uninstall-ManafoldApp.ps1` directly:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Uninstall-ManafoldApp.ps1
 ```
-This removes the Desktop/Start Menu shortcuts, `%LOCALAPPDATA%\ManafoldApp`, and the Windows GPU preference entry. Ungoogled Chromium is left installed; remove it anytime with:
-```powershell
-winget uninstall eloston.ungoogled-chromium
-```
+This closes any running Manafold windows and removes the Desktop/Start Menu shortcuts, `%LOCALAPPDATA%\ManafoldApp`, the Installed Apps entry, and the Windows GPU preference. It will also ask whether you want to uninstall Ungoogled Chromium (or pass `-RemoveChromium`).
 
 ## License
 [MIT](LICENSE)
