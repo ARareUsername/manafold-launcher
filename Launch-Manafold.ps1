@@ -66,20 +66,28 @@ if (Test-Path -LiteralPath $configPath) {
     } catch { }
 }
 
-# Try fetching latest config.json from GitHub (3s timeout so offline launch is instant)
+# Try fetching latest config.json via GitHub API (bypasses 5-min raw CDN cache), falling back to raw URL
+$remote = $null
 try {
-    $remote = Invoke-RestMethod -Uri "$repoRawBase/config.json" -TimeoutSec 3 -UseBasicParsing
-    if ($remote.url -and $remote.url -like "https://*" -and $remote.flags) {
-        $validFlags = @($remote.flags | Where-Object { $_ -is [string] -and $_.StartsWith("--") })
-        if ($validFlags.Count -gt 0) {
-            $cfg = [PSCustomObject]@{
-                url   = $remote.url
-                flags = $validFlags
-            }
-            $cfg | ConvertTo-Json | Set-Content -LiteralPath $configPath -Encoding UTF8
+    $remote = Invoke-RestMethod `
+        -Uri "https://api.github.com/repos/ARareUsername/manafold-desktop-app/contents/config.json" `
+        -Headers @{ "Accept" = "application/vnd.github.raw"; "User-Agent" = "ManafoldApp" } `
+        -TimeoutSec 3 -UseBasicParsing
+} catch {
+    try {
+        $remote = Invoke-RestMethod -Uri "$repoRawBase/config.json" -TimeoutSec 3 -UseBasicParsing
+    } catch { }
+}
+if ($remote -and $remote.url -and $remote.url -like "https://*" -and $remote.flags) {
+    $validFlags = @($remote.flags | Where-Object { $_ -is [string] -and $_.StartsWith("--") })
+    if ($validFlags.Count -gt 0) {
+        $cfg = [PSCustomObject]@{
+            url   = $remote.url
+            flags = $validFlags
         }
+        $cfg | ConvertTo-Json | Set-Content -LiteralPath $configPath -Encoding UTF8
     }
-} catch { }
+}
 
 # Weekly silent Ungoogled Chromium upgrade (only when Chromium isn't running)
 $shouldCheckUpgrade = $true
