@@ -9,8 +9,6 @@ A lightweight, portable PowerShell installer that turns [Manafold](https://playm
 - Creates **Manafold** shortcuts on your **Desktop** and **Start Menu** that launch silently (no console flash) in borderless `--app=` mode with:
   - `--enable-gpu-rasterization`
   - `--ignore-gpu-blocklist`
-  - `--use-angle=gl`
-  - `--disable-gpu-vsync`
 - Pins Ungoogled Chromium to **High performance (dedicated GPU)** in Windows Graphics Settings (`HKCU\Software\Microsoft\DirectX\UserGpuPreferences`).
 - **No admin / UAC rights required.**
 
