@@ -44,5 +44,8 @@ Open **Windows Settings → Apps → Installed apps**, find **Manafold Desktop A
 
 It closes any running Manafold windows, removes shortcuts, `%LOCALAPPDATA%\ManafoldApp`, the Installed Apps entry, and the GPU preference (only if set by the installer). If you chose Ungoogled Chromium, it also asks whether to remove it (never touches Chrome/Edge/Brave).
 
+## Disclaimer
+This is an unofficial, community-made launcher for [Manafold](https://playmanafold.com) (created by Irontree Design / Jacob Irontree, LLC). It is not affiliated with, endorsed by, or sponsored by Manafold or Wizards of the Coast. This repository does not include or redistribute any Manafold code or assets—it simply launches `https://playmanafold.com` in a Chromium-based browser in standalone app mode.
+
 ## License
 [MIT](LICENSE)
