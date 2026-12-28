@@ -1,12 +1,12 @@
 # Manafold Desktop App (Windows)
 
-A lightweight, portable PowerShell installer that turns [Manafold](https://playmanafold.com) into a standalone, hardware-accelerated Windows desktop app using **Ungoogled Chromium**.
+A lightweight, portable PowerShell installer that turns [Manafold](https://playmanafold.com) into a standalone, hardware-accelerated Windows desktop app using **Ungoogled Chromium**—with built-in auto-updating.
 
 ## What it does
 - Installs **Ungoogled Chromium** via `winget` (`eloston.ungoogled-chromium`) if not already installed.
 - Creates a dedicated profile (`%LOCALAPPDATA%\ManafoldApp\UserData`) so it stays separate from your main browser.
 - Downloads the site icon (`manafold.ico`) with automatic fallback to the Chromium icon.
-- Creates **Manafold** shortcuts on your **Desktop** and **Start Menu** launching in borderless `--app=` mode with:
+- Creates **Manafold** shortcuts on your **Desktop** and **Start Menu** that launch silently (no console flash) in borderless `--app=` mode with:
   - `--enable-gpu-rasterization`
   - `--ignore-gpu-blocklist`
   - `--use-angle=gl`
@@ -31,12 +31,15 @@ To point it at a different URL:
 powershell -ExecutionPolicy Bypass -File .\Install-ManafoldApp.ps1 -Url "https://playmanafold.com"
 ```
 
-## Updating
-- **Script / shortcut flags:** Re-download and re-run `Install-ManafoldApp.ps1`. Your logins and profile in `%LOCALAPPDATA%\ManafoldApp\UserData` are preserved.
-- **Ungoogled Chromium:** Run:
-  ```powershell
-  winget upgrade --id eloston.ungoogled-chromium
-  ```
+## Auto-Updating
+The shortcut launches `Launch-Manafold.ps1` silently via `Launch-Manafold.vbs`:
+- **Launch flags & URL:** On startup, it checks `config.json` from this GitHub repo (3-second timeout, falls back to your local copy if offline). Any updated GPU flags or URL changes apply automatically.
+- **Ungoogled Chromium:** Once every **7 days** (only when Chromium isn't running), it silently runs `winget upgrade --id eloston.ungoogled-chromium`.
+
+To force an immediate update anytime, run `Update-ManafoldApp.ps1`:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Update-ManafoldApp.ps1
+```
 
 ## Uninstall
 Run `Uninstall-ManafoldApp.ps1`:

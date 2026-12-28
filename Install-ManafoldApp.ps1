@@ -1,13 +1,16 @@
 <#
 .SYNOPSIS
     Installs a standalone, hardware-accelerated Manafold desktop app shortcut
-    using Ungoogled Chromium (no admin rights required).
+    using Ungoogled Chromium with automatic flag/browser updates (no admin rights required).
 #>
 param(
-    [string]$Url = "https://playmanafold.com"
+    [string]$Url = ""
 )
 
 $ErrorActionPreference = "Stop"
+$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-desktop-app/main"
+$defaultUrl = "https://playmanafold.com"
+$effectiveUrl = if ($Url) { $Url } else { $defaultUrl }
 
 function Find-UngoogledChromium {
     $candidates = @(
@@ -61,11 +64,66 @@ $appDir = Join-Path $env:LOCALAPPDATA "ManafoldApp"
 $profileDir = Join-Path $appDir "UserData"
 New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
 
+# Install config.json and Launch-Manafold.ps1 (prefer local files next to script, else download from GitHub)
+$localConfigDest = Join-Path $appDir "config.json"
+$localLauncherDest = Join-Path $appDir "Launch-Manafold.ps1"
+$scriptDir = $PSScriptRoot
+
+$srcConfig = if ($scriptDir) { Join-Path $scriptDir "config.json" } else { "" }
+if ($srcConfig -and (Test-Path -LiteralPath $srcConfig)) {
+    Copy-Item -LiteralPath $srcConfig -Destination $localConfigDest -Force
+} else {
+    try {
+        Invoke-WebRequest -Uri "$repoRawBase/config.json" -OutFile $localConfigDest -UseBasicParsing -TimeoutSec 10
+    } catch {
+        @{
+            url   = $effectiveUrl
+            flags = @(
+                "--enable-gpu-rasterization",
+                "--ignore-gpu-blocklist",
+                "--use-angle=gl",
+                "--disable-gpu-vsync"
+            )
+        } | ConvertTo-Json | Set-Content -LiteralPath $localConfigDest -Encoding UTF8
+    }
+}
+
+# If a custom -Url was passed, override url in local config.json
+if ($Url) {
+    try {
+        $cfgObj = Get-Content -LiteralPath $localConfigDest -Raw | ConvertFrom-Json
+        $cfgObj.url = $Url
+        $cfgObj | ConvertTo-Json | Set-Content -LiteralPath $localConfigDest -Encoding UTF8
+    } catch { }
+}
+
+$srcLauncher = if ($scriptDir) { Join-Path $scriptDir "Launch-Manafold.ps1" } else { "" }
+if ($srcLauncher -and (Test-Path -LiteralPath $srcLauncher)) {
+    Copy-Item -LiteralPath $srcLauncher -Destination $localLauncherDest -Force
+} else {
+    Invoke-WebRequest -Uri "$repoRawBase/Launch-Manafold.ps1" -OutFile $localLauncherDest -UseBasicParsing -TimeoutSec 10
+}
+Write-Host "==> Installed auto-updating launcher: $localLauncherDest" -ForegroundColor Green
+
+# Write silent VBScript wrapper (no PowerShell console flash on launch)
+$vbsPath = Join-Path $appDir "Launch-Manafold.vbs"
+$vbsContent = @"
+Set shell = CreateObject("WScript.Shell")
+shell.Run "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$localLauncherDest""", 0, False
+"@
+Set-Content -LiteralPath $vbsPath -Value $vbsContent -Encoding ASCII
+
+# Initialize weekly upgrade check timestamp if missing
+$stampPath = Join-Path $appDir "last-upgrade-check.txt"
+if (-not (Test-Path -LiteralPath $stampPath)) {
+    (Get-Date).ToString("o") | Set-Content -LiteralPath $stampPath -Encoding UTF8
+}
+
 # Download favicon.ico and validate ICO header (00 00 01 00)
 $iconPath = Join-Path $appDir "manafold.ico"
 $iconLocation = "$chromeExe,0"
 try {
-    $uri = [Uri]$Url
+    $uri = [Uri]$effectiveUrl
     $faviconUrl = "$($uri.Scheme)://$($uri.Authority)/favicon.ico"
     Invoke-WebRequest -Uri $faviconUrl -OutFile $iconPath -UseBasicParsing -TimeoutSec 10
     $bytes = [System.IO.File]::ReadAllBytes($iconPath)
@@ -81,10 +139,8 @@ try {
     Write-Host "==> Could not download favicon.ico; using Chromium icon." -ForegroundColor Yellow
 }
 
-# Create Desktop and Start Menu shortcuts
-$shortcutArgs = "--app=$Url --user-data-dir=`"$profileDir`" --enable-gpu-rasterization --ignore-gpu-blocklist --use-angle=gl --disable-gpu-vsync"
-$workingDir = Split-Path -Path $chromeExe -Parent
-
+# Create Desktop and Start Menu shortcuts pointing to the silent launcher
+$wscriptExe = Join-Path $env:SystemRoot "System32\wscript.exe"
 $shortcutPaths = @(
     (Join-Path ([Environment]::GetFolderPath("Desktop")) "Manafold.lnk"),
     (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Manafold.lnk")
@@ -97,11 +153,11 @@ foreach ($lnkPath in $shortcutPaths) {
         New-Item -ItemType Directory -Path $lnkDir -Force | Out-Null
     }
     $shortcut = $wsh.CreateShortcut($lnkPath)
-    $shortcut.TargetPath = $chromeExe
-    $shortcut.Arguments = $shortcutArgs
-    $shortcut.WorkingDirectory = $workingDir
+    $shortcut.TargetPath = $wscriptExe
+    $shortcut.Arguments = "`"$vbsPath`""
+    $shortcut.WorkingDirectory = $appDir
     $shortcut.IconLocation = $iconLocation
-    $shortcut.Description = "Manafold Desktop App (Hardware Accelerated)"
+    $shortcut.Description = "Manafold Desktop App (Hardware Accelerated, Auto-Updating)"
     $shortcut.Save()
     Write-Host "==> Created shortcut: $lnkPath" -ForegroundColor Green
 }
@@ -116,6 +172,6 @@ Write-Host "==> Set Windows Graphics Preference to High Performance (dGPU) for C
 
 Write-Host ""
 Write-Host "Done! Launch 'Manafold' from your Desktop or Start Menu." -ForegroundColor Cyan
-Write-Host "  URL:     $Url"
+Write-Host "  URL:     $effectiveUrl"
 Write-Host "  Profile: $profileDir"
 Write-Host "  Browser: $chromeExe"
