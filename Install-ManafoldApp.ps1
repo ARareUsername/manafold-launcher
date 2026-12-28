@@ -80,7 +80,8 @@ if ($srcConfig -and (Test-Path -LiteralPath $srcConfig)) {
             url   = $effectiveUrl
             flags = @(
                 "--enable-gpu-rasterization",
-                "--ignore-gpu-blocklist"
+                "--ignore-gpu-blocklist",
+                "--force-prefers-no-reduced-motion"
             )
         } | ConvertTo-Json | Set-Content -LiteralPath $localConfigDest -Encoding UTF8
     }

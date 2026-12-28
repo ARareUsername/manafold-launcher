@@ -46,7 +46,8 @@ $cfg = [PSCustomObject]@{
     url   = "https://playmanafold.com"
     flags = @(
         "--enable-gpu-rasterization",
-        "--ignore-gpu-blocklist"
+        "--ignore-gpu-blocklist",
+        "--force-prefers-no-reduced-motion"
     )
 }
 
