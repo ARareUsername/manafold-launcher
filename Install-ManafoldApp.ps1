@@ -82,7 +82,7 @@ try {
 }
 
 # Create Desktop and Start Menu shortcuts
-$shortcutArgs = "--app=$Url --user-data-dir=`"$profileDir`" --enable-gpu-rasterization --ignore-gpu-blocklist"
+$shortcutArgs = "--app=$Url --user-data-dir=`"$profileDir`" --enable-gpu-rasterization --ignore-gpu-blocklist --use-angle=gl --disable-gpu-vsync"
 $workingDir = Split-Path -Path $chromeExe -Parent
 
 $shortcutPaths = @(

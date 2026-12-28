@@ -9,6 +9,8 @@ A lightweight, portable PowerShell installer that turns [Manafold](https://playm
 - Creates **Manafold** shortcuts on your **Desktop** and **Start Menu** launching in borderless `--app=` mode with:
   - `--enable-gpu-rasterization`
   - `--ignore-gpu-blocklist`
+  - `--use-angle=gl`
+  - `--disable-gpu-vsync`
 - Pins Ungoogled Chromium to **High performance (dedicated GPU)** in Windows Graphics Settings (`HKCU\Software\Microsoft\DirectX\UserGpuPreferences`).
 - **No admin / UAC rights required.**
 
@@ -28,6 +30,13 @@ To point it at a different URL:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Install-ManafoldApp.ps1 -Url "https://playmanafold.com"
 ```
+
+## Updating
+- **Script / shortcut flags:** Re-download and re-run `Install-ManafoldApp.ps1`. Your logins and profile in `%LOCALAPPDATA%\ManafoldApp\UserData` are preserved.
+- **Ungoogled Chromium:** Run:
+  ```powershell
+  winget upgrade --id eloston.ungoogled-chromium
+  ```
 
 ## Uninstall
 Run `Uninstall-ManafoldApp.ps1`:
