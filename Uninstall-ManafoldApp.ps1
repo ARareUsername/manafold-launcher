@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    Removes the Manafold desktop app shortcuts, dedicated Chromium profile,
-    Windows Apps entry, and High Performance GPU preference.
+    Removes the Manafold desktop app shortcuts, dedicated profile,
+    Windows Apps entry, and High Performance GPU preference (if set by installer).
 #>
 param(
     [switch]$RemoveChromium,
@@ -10,8 +10,24 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Stop any running Manafold Chromium processes so profile files aren't locked
-$running = Get-CimInstance Win32_Process -Filter "Name = 'chrome.exe'" -ErrorAction SilentlyContinue |
+$appDir = Join-Path $env:LOCALAPPDATA "ManafoldApp"
+$statePath = Join-Path $appDir "install-state.json"
+
+$browserType = "ungoogled-chromium"
+$browserExe = $null
+$gpuPinned = $null
+
+if (Test-Path -LiteralPath $statePath) {
+    try {
+        $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+        if ($state.browserType) { $browserType = [string]$state.browserType }
+        if ($state.browserExe) { $browserExe = [string]$state.browserExe }
+        if ($null -ne $state.gpuPinned) { $gpuPinned = [bool]$state.gpuPinned }
+    } catch { }
+}
+
+# Stop any running Manafold browser processes so profile files aren't locked
+$running = Get-CimInstance Win32_Process -Filter "Name = 'chrome.exe' OR Name = 'msedge.exe' OR Name = 'brave.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -and $_.CommandLine -match "ManafoldApp\\UserData" }
 if ($running) {
     Write-Host "==> Closing running Manafold windows..." -ForegroundColor Cyan
@@ -34,14 +50,19 @@ foreach ($lnkPath in $shortcutPaths) {
     }
 }
 
-# Remove Ungoogled Chromium entry from Windows Graphics Preferences
+# Remove Windows Graphics Preference only if we set it
 $gpuRegPath = "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences"
 if (Test-Path -LiteralPath $gpuRegPath) {
-    $props = (Get-Item -LiteralPath $gpuRegPath).Property
-    foreach ($name in $props) {
-        if ($name -match "Chromium\\Application\\chrome\.exe$" -or $name -match "eloston\.ungoogled-chromium.*chrome\.exe$") {
-            Remove-ItemProperty -Path $gpuRegPath -Name $name -ErrorAction SilentlyContinue
-            Write-Host "==> Removed Windows GPU preference for: $name" -ForegroundColor Green
+    if ($gpuPinned -eq $true -and $browserExe) {
+        Remove-ItemProperty -Path $gpuRegPath -Name $browserExe -ErrorAction SilentlyContinue
+        Write-Host "==> Removed Windows GPU preference for: $browserExe" -ForegroundColor Green
+    } elseif ($null -eq $gpuPinned) {
+        $props = (Get-Item -LiteralPath $gpuRegPath).Property
+        foreach ($name in $props) {
+            if ($name -match "Chromium\\Application\\chrome\.exe$" -or $name -match "eloston\.ungoogled-chromium.*chrome\.exe$") {
+                Remove-ItemProperty -Path $gpuRegPath -Name $name -ErrorAction SilentlyContinue
+                Write-Host "==> Removed Windows GPU preference for: $name" -ForegroundColor Green
+            }
         }
     }
 }
@@ -53,25 +74,26 @@ if (Test-Path -LiteralPath $uninstallKey) {
     Write-Host "==> Removed Windows Installed Apps entry." -ForegroundColor Green
 }
 
-# Remove dedicated Manafold app data, launcher, and icon
-$appDir = Join-Path $env:LOCALAPPDATA "ManafoldApp"
+# Remove dedicated Manafold app data, launcher, log, and icon
 if (Test-Path -LiteralPath $appDir) {
     Remove-Item -LiteralPath $appDir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "==> Removed app profile directory: $appDir" -ForegroundColor Green
 }
 
-# Optionally uninstall Ungoogled Chromium
-$doRemoveChromium = $RemoveChromium.IsPresent
-if (-not $doRemoveChromium -and -not $Silent) {
-    $reply = Read-Host "Also uninstall Ungoogled Chromium? (y/N)"
-    if ($reply -match "^(y|yes)$") {
-        $doRemoveChromium = $true
+# Only offer to remove Ungoogled Chromium (never Chrome/Edge/Brave)
+if ($browserType -eq "ungoogled-chromium") {
+    $doRemoveChromium = $RemoveChromium.IsPresent
+    if (-not $doRemoveChromium -and -not $Silent) {
+        $reply = Read-Host "Also uninstall Ungoogled Chromium? (y/N)"
+        if ($reply -match "^(y|yes)$") {
+            $doRemoveChromium = $true
+        }
     }
-}
 
-if ($doRemoveChromium) {
-    Write-Host "==> Uninstalling Ungoogled Chromium via winget..." -ForegroundColor Cyan
-    winget uninstall --id eloston.ungoogled-chromium --accept-source-agreements
+    if ($doRemoveChromium) {
+        Write-Host "==> Uninstalling Ungoogled Chromium via winget..." -ForegroundColor Cyan
+        winget uninstall --id eloston.ungoogled-chromium --accept-source-agreements
+    }
 }
 
 Write-Host ""
