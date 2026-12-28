@@ -6,7 +6,7 @@
 
 $ErrorActionPreference = "Stop"
 
-$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-desktop-app/main"
+$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-launcher/main"
 $appDir = Join-Path $env:LOCALAPPDATA "ManafoldApp"
 $stampPath = Join-Path $appDir "last-upgrade-check.txt"
 
@@ -23,4 +23,4 @@ winget upgrade --id eloston.ungoogled-chromium --source winget --accept-package-
 (Get-Date).ToString("o") | Set-Content -LiteralPath $stampPath -Encoding UTF8
 
 Write-Host ""
-Write-Host "Done! Manafold Desktop App is up to date." -ForegroundColor Cyan
+Write-Host "Done! Manafold Launcher is up to date." -ForegroundColor Cyan

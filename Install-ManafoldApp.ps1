@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Installs a standalone, hardware-accelerated Manafold desktop app shortcut
+    Installs a standalone, hardware-accelerated Manafold Launcher shortcut
     with browser selection, winget/GitHub fallback, layered config overrides,
     taskbar grouping, diagnostics logging, and native Windows Uninstall (no admin required).
 #>
@@ -12,7 +12,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $appVersion = "1.1.0"
-$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-desktop-app/main"
+$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-launcher/main"
 $defaultUrl = "https://playmanafold.com"
 $effectiveUrl = if ($Url) { $Url } else { $defaultUrl }
 
@@ -370,7 +370,7 @@ foreach ($lnkPath in $shortcutPaths) {
     $shortcut.Arguments = "`"$vbsPath`""
     $shortcut.WorkingDirectory = $appDir
     $shortcut.IconLocation = $iconLocation
-    $shortcut.Description = "Manafold Desktop App (Hardware Accelerated, Auto-Updating)"
+    $shortcut.Description = "Manafold Launcher (Hardware Accelerated, Auto-Updating)"
     $shortcut.Save()
     Set-ShortcutAppUserModelId -LnkPath $lnkPath -AppId "ARareUsername.ManafoldDesktopApp"
     Write-Host "==> Created shortcut: $lnkPath" -ForegroundColor Green
@@ -381,7 +381,7 @@ $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Manaf
 if (-not (Test-Path -LiteralPath $uninstallKey)) {
     New-Item -Path $uninstallKey -Force | Out-Null
 }
-Set-ItemProperty -Path $uninstallKey -Name "DisplayName" -Value "Manafold Desktop App" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "DisplayName" -Value "Manafold Launcher" -Type String
 Set-ItemProperty -Path $uninstallKey -Name "Publisher" -Value "ARareUsername" -Type String
 Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion" -Value $appVersion -Type String
 Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon" -Value $iconLocation -Type String

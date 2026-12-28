@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Removes the Manafold desktop app shortcuts, dedicated profile,
+    Removes the Manafold Launcher shortcuts, dedicated profile,
     Windows Apps entry, and High Performance GPU preference (if set by installer).
 #>
 param(
@@ -97,4 +97,4 @@ if ($browserType -eq "ungoogled-chromium") {
 }
 
 Write-Host ""
-Write-Host "Done! Manafold Desktop App has been uninstalled." -ForegroundColor Cyan
+Write-Host "Done! Manafold Launcher has been uninstalled." -ForegroundColor Cyan

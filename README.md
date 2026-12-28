@@ -1,9 +1,9 @@
-# Manafold Desktop App (Windows)
+# Manafold Launcher (Windows)
 
-A lightweight, portable installer that turns [Manafold](https://playmanafold.com) into a standalone, hardware-accelerated Windows desktop app—with a double-click installer, browser picker, layered config overrides, auto-updating flags, and native Windows Uninstall.
+An unofficial, lightweight Windows launcher that opens [Manafold](https://playmanafold.com) in a standalone, hardware-accelerated browser window—with a double-click installer, browser picker, layered config overrides, auto-updating flags, and native Windows Uninstall.
 
 ## Install (Recommended)
-1. Download **`ManafoldApp-Windows.zip`** from the [latest Release (`v1.1.0`)](https://github.com/ARareUsername/manafold-desktop-app/releases/latest) and extract it.
+1. Download **`ManafoldApp-Windows.zip`** from the [latest Release (`v1.1.0`)](https://github.com/ARareUsername/manafold-launcher/releases/latest) and extract it.
 2. Double-click **`Install-Manafold.bat`**.
 3. Pick your browser (**Ungoogled Chromium** is recommended so GPU pinning doesn't affect your daily browser; **Chrome**, **Edge**, and **Brave** are also supported if already installed).
 4. Launch **Manafold** from your Desktop or Start Menu.
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File .\Install-ManafoldApp.ps1
   ```
 
 ## Uninstall
-Open **Windows Settings → Apps → Installed apps**, find **Manafold Desktop App**, and click **Uninstall** (or run `Uninstall-ManafoldApp.ps1`).
+Open **Windows Settings → Apps → Installed apps**, find **Manafold Launcher**, and click **Uninstall** (or run `Uninstall-ManafoldApp.ps1`).
 
 It closes any running Manafold windows, removes shortcuts, `%LOCALAPPDATA%\ManafoldApp`, the Installed Apps entry, and the GPU preference (only if set by the installer). If you chose Ungoogled Chromium, it also asks whether to remove it (never touches Chrome/Edge/Brave).
 

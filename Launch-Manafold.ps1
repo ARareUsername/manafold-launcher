@@ -6,8 +6,8 @@
 
 $ErrorActionPreference = "SilentlyContinue"
 
-$repoApiUrl = "https://api.github.com/repos/ARareUsername/manafold-desktop-app/contents/config.json"
-$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-desktop-app/main"
+$repoApiUrl = "https://api.github.com/repos/ARareUsername/manafold-launcher/contents/config.json"
+$repoRawBase = "https://raw.githubusercontent.com/ARareUsername/manafold-launcher/main"
 $appDir = Join-Path $env:LOCALAPPDATA "ManafoldApp"
 $profileDir = Join-Path $appDir "UserData"
 $statePath = Join-Path $appDir "install-state.json"
